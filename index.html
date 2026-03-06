@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>مساعد Grok الذكي</title>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+:root {
+  --bg:#070a0f; --s1:#0a0e17; --s2:#0e1320; --card:#101520;
+  --border:#1c2535; --text:#dce4f2; --muted:#364a65; --muted2:#506080;
+  --accent:#00d4ff; --accent2:#7b61ff;
+}
+body {
+  font-family:'Tajawal',sans-serif; background:var(--bg);
+  color:var(--text); height:100dvh; display:flex;
+  flex-direction:column; overflow:hidden;
+}
+.bg {
+  position:fixed; inset:0; z-index:0; pointer-events:none;
+  background:
+    radial-gradient(ellipse 70% 50% at 15% 15%, rgba(0,212,255,0.05) 0%, transparent 60%),
+    radial-gradient(ellipse 50% 40% at 85% 85%, rgba(123,97,255,0.05) 0%, transparent 60%);
+}
+.grid {
+  position:fixed; inset:0; z-index:0; pointer-events:none;
+  background-image:
+    linear-gradient(rgba(0,212,255,0.025) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(0,212,255,0.025) 1px,transparent 1px);
+  background-size:50px 50px;
+}
+header {
+  position:relative; z-index:20;
+  display:flex; align-items:center; justify-content:space-between;
+  padding:13px 22px;
+  background:rgba(10,14,23,0.93);
+  backdrop-filter:blur(24px);
+  border-bottom:1px solid var(--border);
+  flex-shrink:0;
+}
+.brand { display:flex; align-items:center; gap:12px; }
+.brand-icon {
+  width:40px; height:40px; border-radius:12px;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));
+  display:flex; align-items:center; justify-content:center;
+  font-size:18px; font-weight:900; color:#000;
+  box-shadow:0 0 20px rgba(0,212,255,0.4);
+  animation:iconPulse 3s ease-in-out infinite;
+}
+@keyframes iconPulse {
+  0%,100%{box-shadow:0 0 20px rgba(0,212,255,0.4);}
+  50%{box-shadow:0 0 35px rgba(0,212,255,0.7),0 0 60px rgba(0,212,255,0.2);}
+}
+.brand-text h1 {
+  font-size:17px; font-weight:900;
+  background:linear-gradient(90deg,#fff 0%,var(--accent) 100%);
+  -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+}
+.brand-text small { font-size:11px; color:var(--muted2); }
+.status {
+  display:flex; align-items:center; gap:7px;
+  padding:5px 14px;
+  background:rgba(0,212,255,0.07);
+  border:1px solid rgba(0,212,255,0.2);
+  border-radius:20px; font-size:12px; color:var(--accent); font-weight:600;
+}
+.dot { width:7px; height:7px; border-radius:50%; background:var(--accent); animation:blink 2s infinite; }
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0.25}}
+
+#chat {
+  flex:1; overflow-y:auto; padding:22px 16px;
+  position:relative; z-index:1; scroll-behavior:smooth;
+}
+#chat::-webkit-scrollbar{width:3px;}
+#chat::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px;}
+
+#welcome {
+  display:flex; flex-direction:column;
+  align-items:center; justify-content:center;
+  min-height:58vh; text-align:center; padding:20px;
+  animation:fadeUp 0.7s ease;
+}
+@keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+
+.orb {
+  width:90px; height:90px; border-radius:50%;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));
+  display:flex; align-items:center; justify-content:center;
+  font-size:36px; font-weight:900; color:#000;
+  margin-bottom:22px;
+  box-shadow:0 0 50px rgba(0,212,255,0.4),0 0 100px rgba(0,212,255,0.15);
+  animation:float 4s ease-in-out infinite;
+  position:relative;
+}
+.orb::after {
+  content:''; position:absolute; inset:-4px; border-radius:50%;
+  border:2px solid transparent;
+  border-top-color:var(--accent); border-right-color:var(--accent2);
+  animation:spin 3s linear infinite;
+}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+#welcome h2 {
+  font-size:26px; font-weight:900; margin-bottom:10px;
+  background:linear-gradient(135deg,#fff 0%,var(--accent) 50%,var(--accent2) 100%);
+  -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+}
+#welcome p { color:var(--muted2); font-size:14.5px; line-height:1.75; max-width:400px; margin-bottom:28px; }
+
+.chips { display:flex; flex-wrap:wrap; gap:9px; justify-content:center; max-width:500px; }
+.chip {
+  background:rgba(255,255,255,0.03); border:1px solid var(--border);
+  border-radius:24px; padding:9px 16px;
+  font-size:13px; color:var(--text);
+  cursor:pointer; font-family:'Tajawal',sans-serif; transition:all 0.2s;
+}
+.chip:hover {
+  background:rgba(0,212,255,0.07); border-color:rgba(0,212,255,0.3);
+  color:var(--accent); transform:translateY(-2px);
+}
+
+.row {
+  display:flex; gap:10px; margin-bottom:18px;
+  max-width:780px; margin-left:auto; margin-right:auto;
+  animation:msgIn 0.28s ease;
+}
+@keyframes msgIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.row.user{flex-direction:row-reverse;}
+.ava {
+  width:34px; height:34px; border-radius:50%;
+  flex-shrink:0; display:flex; align-items:center;
+  justify-content:center; font-size:13px; font-weight:900; margin-top:3px;
+}
+.ava.ai {
+  background:linear-gradient(135deg,var(--accent),var(--accent2));
+  color:#000; box-shadow:0 0 12px rgba(0,212,255,0.35);
+}
+.ava.user { background:rgba(123,97,255,0.15); border:1px solid rgba(123,97,255,0.3); font-size:15px; }
+
+.bbl {
+  max-width:78%; padding:13px 17px;
+  border-radius:18px; font-size:15px; line-height:1.8;
+  border:1px solid var(--border);
+}
+.bbl.ai { background:var(--s1); border-top-right-radius:4px; box-shadow:0 4px 20px rgba(0,0,0,0.35); }
+.bbl.user { background:rgba(0,212,255,0.06); border-color:rgba(0,212,255,0.15); border-top-left-radius:4px; text-align:right; }
+
+.typing-bbl{padding:16px 18px !important;}
+.dots{display:flex;gap:5px;align-items:center;}
+.d{width:8px;height:8px;border-radius:50%;animation:bounce 1.2s ease-in-out infinite;}
+.d1{background:var(--accent);} .d2{background:var(--accent2);animation-delay:.2s;} .d3{background:#fff;animation-delay:.4s;}
+@keyframes bounce{0%,60%,100%{transform:translateY(0);opacity:.3}30%{transform:translateY(-8px);opacity:1}}
+
+.bbl strong{color:#67e8f9;} .bbl em{color:#c4b5fd;}
+.bbl h1,.bbl h2,.bbl h3{color:var(--accent);margin:10px 0 5px;font-weight:700;}
+.bbl h1{font-size:17px}.bbl h2{font-size:16px}.bbl h3{font-size:15px}
+.bbl ul,.bbl ol{padding-right:18px;margin:6px 0;} .bbl li{margin:3px 0;}
+.bbl pre{background:rgba(0,0,0,0.5);border:1px solid var(--border);border-radius:10px;padding:13px;margin:10px 0;overflow-x:auto;font-size:13px;font-family:monospace;direction:ltr;}
+.bbl code{background:rgba(0,212,255,0.08);padding:2px 7px;border-radius:5px;font-size:13px;font-family:monospace;direction:ltr;display:inline-block;}
+
+.err{max-width:780px;margin:0 auto 14px;background:rgba(248,113,113,0.07);border:1px solid rgba(248,113,113,0.2);border-radius:12px;padding:11px 16px;font-size:13.5px;color:#fca5a5;}
+
+.input-zone {
+  padding:12px 16px 18px; flex-shrink:0;
+  background:rgba(10,14,23,0.93); backdrop-filter:blur(24px);
+  border-top:1px solid var(--border); position:relative; z-index:20;
+}
+.input-inner {
+  max-width:780px; margin:0 auto;
+  display:flex; align-items:flex-end; gap:10px;
+  background:var(--card); border:1px solid var(--border);
+  border-radius:18px; padding:10px 12px; transition:all 0.2s;
+}
+.input-inner:focus-within{border-color:rgba(0,212,255,0.35);box-shadow:0 0 0 3px rgba(0,212,255,0.06);}
+textarea{flex:1;background:transparent;border:none;outline:none;color:var(--text);font-family:'Tajawal',sans-serif;font-size:15px;resize:none;min-height:26px;max-height:150px;line-height:1.6;padding:3px 0;overflow-y:auto;}
+textarea::placeholder{color:var(--muted);}
+.send{width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:16px;color:#000;flex-shrink:0;transition:all 0.2s;box-shadow:0 4px 16px rgba(0,212,255,0.3);}
+.send:hover{transform:scale(1.1);box-shadow:0 6px 22px rgba(0,212,255,0.5);}
+.send:active{transform:scale(0.93);}
+.send:disabled{opacity:0.35;cursor:not-allowed;transform:none;}
+.hint{text-align:center;color:var(--muted);font-size:11px;margin-top:8px;}
+</style>
+</head>
+<body>
+<div class="bg"></div>
+<div class="grid"></div>
+
+<header>
+  <div class="brand">
+    <div class="brand-icon">𝕏</div>
+    <div class="brand-text">
+      <h1>مساعد Grok الذكي</h1>
+      <small>Powered by xAI Grok</small>
+    </div>
+  </div>
+  <div class="status"><div class="dot"></div>متصل</div>
+</header>
+
+<div id="chat">
+  <div id="welcome">
+    <div class="orb">𝕏</div>
+    <h2>مرحباً! أنا Grok 🚀</h2>
+    <p>مساعد ذكاء اصطناعي من xAI — اسألني أي شيء!</p>
+    <div class="chips">
+      <div class="chip" onclick="qs(this)">⚽ أعظم لاعبي ريال مدريد</div>
+      <div class="chip" onclick="qs(this)">💻 اكتب كود Python بسيط</div>
+      <div class="chip" onclick="qs(this)">🧠 ما هو الذكاء الاصطناعي؟</div>
+      <div class="chip" onclick="qs(this)">🌍 ترجم نص للإنجليزية</div>
+      <div class="chip" onclick="qs(this)">💡 فكرة مشروع تقني مبتكر</div>
+      <div class="chip" onclick="qs(this)">😂 قولي نكتة مضحكة</div>
+    </div>
+  </div>
+  <div id="msgs"></div>
+</div>
+
+<div class="input-zone">
+  <div class="input-inner">
+    <textarea id="inp" placeholder="اكتب رسالتك لـ Grok..." rows="1"
+      onkeydown="hk(event)" oninput="rsz(this)"></textarea>
+    <button class="send" id="sendBtn" onclick="sendMsg()">➤</button>
+  </div>
+  <div class="hint">Enter للإرسال &nbsp;•&nbsp; Shift+Enter لسطر جديد</div>
+</div>
+
+<script>
+let history = [];
+let busy = false;
+
+function rsz(el){el.style.height='auto';el.style.height=Math.min(el.scrollHeight,150)+'px';}
+function hk(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendMsg();}}
+function qs(el){document.getElementById('inp').value=el.textContent.replace(/^.{1,2}\s/,'');sendMsg();}
+function scrollBot(){const c=document.getElementById('chat');c.scrollTop=c.scrollHeight;}
+
+function md(t){
+  return t
+    .replace(/```[\w]*\n?([\s\S]*?)```/g,'<pre><code>$1</code></pre>')
+    .replace(/`([^`]+)`/g,'<code>$1</code>')
+    .replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>')
+    .replace(/\*(.+?)\*/g,'<em>$1</em>')
+    .replace(/^### (.+)$/gm,'<h3>$1</h3>')
+    .replace(/^## (.+)$/gm,'<h2>$1</h2>')
+    .replace(/^# (.+)$/gm,'<h1>$1</h1>')
+    .replace(/^[-*] (.+)$/gm,'<li>$1</li>')
+    .replace(/(<li>[\s\S]*?<\/li>)/g,s=>`<ul>${s}</ul>`)
+    .replace(/\n\n+/g,'<br><br>')
+    .replace(/\n/g,'<br>');
+}
+
+function addMsg(role,text){
+  const w=document.getElementById('welcome');if(w)w.remove();
+  const div=document.getElementById('msgs');
+  const row=document.createElement('div');row.className=`row ${role}`;
+  const ava=document.createElement('div');ava.className=`ava ${role}`;
+  ava.textContent=role==='user'?'👤':'𝕏';
+  const bbl=document.createElement('div');bbl.className=`bbl ${role==='user'?'user':'ai'}`;
+  bbl.innerHTML=role==='user'?text.replace(/</g,'&lt;').replace(/\n/g,'<br>'):md(text);
+  row.appendChild(ava);row.appendChild(bbl);div.appendChild(row);scrollBot();
+}
+
+function addTyping(){
+  const w=document.getElementById('welcome');if(w)w.remove();
+  const div=document.getElementById('msgs');
+  const row=document.createElement('div');row.className='row ai';row.id='typing';
+  const ava=document.createElement('div');ava.className='ava ai';ava.textContent='𝕏';
+  const bbl=document.createElement('div');bbl.className='bbl ai typing-bbl';
+  bbl.innerHTML='<div class="dots"><div class="d d1"></div><div class="d d2"></div><div class="d d3"></div></div>';
+  row.appendChild(ava);row.appendChild(bbl);div.appendChild(row);scrollBot();
+}
+
+function removeTyping(){const t=document.getElementById('typing');if(t)t.remove();}
+
+async function sendMsg(){
+  if(busy)return;
+  const inp=document.getElementById('inp');
+  const text=inp.value.trim();
+  if(!text)return;
+  busy=true;
+  inp.value='';inp.style.height='auto';
+  document.getElementById('sendBtn').disabled=true;
+  addMsg('user',text);
+  history.push({role:'user',content:text});
+  addTyping();
+  try{
+    const res=await fetch('/api/chat',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({messages:history})
+    });
+    removeTyping();
+    if(!res.ok){const e=await res.json();throw new Error(e.error||`خطأ ${res.status}`);}
+    const d=await res.json();
+    const reply=d.reply;
+    if(!reply)throw new Error('لا يوجد رد');
+    addMsg('ai',reply);
+    history.push({role:'assistant',content:reply});
+  }catch(e){
+    removeTyping();
+    const div=document.getElementById('msgs');
+    const err=document.createElement('div');
+    err.className='err';err.textContent='⚠️ '+e.message;
+    div.appendChild(err);history.pop();scrollBot();
+  }
+  busy=false;
+  document.getElementById('sendBtn').disabled=false;
+  inp.focus();
+}
+</script>
+</body>
+</html>
